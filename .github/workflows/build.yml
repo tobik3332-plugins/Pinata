@@ -1,0 +1,52 @@
+name: Build Pinata JAR
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Calculate dynamic X.Y.Z version from build count
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          TOTAL=$(gh api "repos/${REPO}/actions/runs?per_page=1" --jq '.total_count' 2>/dev/null || echo "${{ github.run_number }}")
+          if [ -z "$TOTAL" ] || [ "$TOTAL" -lt 1 ]; then
+            TOTAL=${{ github.run_number }}
+          fi
+          HUNDREDS=$((TOTAL / 100))
+          REM=$((TOTAL % 100))
+          TENS=$((REM / 10))
+          ONES=$((REM % 10))
+          VERSION="${HUNDREDS}.${TENS}.${ONES}"
+          echo "build_num=${TOTAL}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Building Pinata-${VERSION}.jar (build #${TOTAL})"
+
+      - name: Build with Maven
+        run: mvn -B -Drevision=${{ steps.ver.outputs.version }} clean package
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pinata-${{ steps.ver.outputs.version }}
+          path: target/Pinata-${{ steps.ver.outputs.version }}.jar
