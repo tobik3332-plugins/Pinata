@@ -1,0 +1,25 @@
+name: Pinata
+version: '${project.version}'
+main: cz.pinata.PinataPlugin
+api-version: '26.3'
+softdepend: [Nexo]
+
+commands:
+  pinata:
+    description: Zobrazi stav a odpocet Pinaty
+    usage: /pinata
+    permission: pinata.pinatacmd
+  apinata:
+    description: Admin prikazy pro Pinatu
+    usage: /apinata <reload|setspawn|spawn|kill>
+
+permissions:
+  pinata.pinatacmd:
+    description: Povoluje prikaz /pinata
+    default: true
+  pinata.reload:
+    description: Povoluje /apinata reload
+    default: op
+  pinata.admin:
+    description: Povoluje /apinata setspawn, spawn a kill
+    default: op
