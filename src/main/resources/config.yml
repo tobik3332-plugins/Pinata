@@ -1,0 +1,96 @@
+spawn:
+  world: world
+  x: 0.0
+  y: 65.0
+  z: 0.0
+  yaw: 0.0
+  pitch: 0.0
+  interval-seconds: 1800
+  announce-interval-seconds: 300
+  sound: ENTITY_PLAYER_LEVELUP
+  sound-volume: 1.0
+  sound-pitch: 1.2
+
+conditions:
+  time-mode: ANY # ANY, DAY, NIGHT
+  min-online-players: 1
+
+entity:
+  type: LLAMA
+  max-health: 200.0
+  deals-damage: false
+  flee-duration-seconds: 8
+  move-particles:
+    enabled: true
+    particle: HAPPY_VILLAGER
+    count: 3
+    offset: 0.35
+  nexo:
+    enabled: false
+    item-or-mechanic-id: ""
+
+hologram:
+  enabled: true
+  text: "<gradient:#ff55ff:#ffaa00><bold>PIÑATA</bold></gradient> <gray>(<white><hp></white>/<red><max_hp></red> HP)</gray>"
+  offset:
+    x: 0.0
+    y: 2.4
+    z: 0.0
+
+bossbar:
+  active-title: "<gold><bold>PIÑATA</bold></gold> <gray>-</gray> <yellow><hp></yellow>/<red><max_hp></red> HP"
+  defeated-title: "<green><bold>PIÑATA PORAŽENA!</bold></green> <gray>Nejlepší: <white><top1></white></gray>"
+  color: PINK
+  overlay: SEGMENTED_10
+  defeated-seconds: 10
+
+messages:
+  prefix: "<gradient:#ff77ff:#55ffff>[Pinata]</gradient> "
+  spawned: "<prefix><green>Piňata se objevila! Začněte do ní bušit!</green>"
+  defeated: "<prefix><gold>Piňata byla poražena!</gold>"
+  status-timer: "<prefix><gray>Další piňata za: <yellow><time></yellow></gray>"
+  status-active: "<prefix><green>Piňata je právě aktivní! <gray>(<hp>/<max_hp> HP)</gray></green>"
+  cond-time-ok: "<green>Čas: OK</green>"
+  cond-time-fail: "<red>Čas: NESPLNĚNO (<mode>)</red>"
+  cond-players-ok: "<green>Hráči online: OK (<online>/<min>)</green>"
+  cond-players-fail: "<red>Hráči online: NESPLNĚNO (<online>/<min>)</red>"
+  leaderboard-header: "<gold>=== TOP 3 ÚTOČNÍCI ===</gold>"
+  leaderboard-line: "<yellow>#<pos></yellow> <white><player></white> <gray>- <red><damage></red> dmg (<hits> hitů)</gray>"
+
+events:
+  - hp-threshold: 150
+    type: KNOCKBACK
+    knockback-strength: 1.4
+    radius: 7.0
+    wave-particle: CLOUD
+    wave-count: 60
+  - hp-threshold: 100
+    type: EFFECT
+    effect: SLOWNESS
+    duration-ticks: 100
+    amplifier: 1
+    radius: 8.0
+  - hp-threshold: 50
+    type: INVISIBILITY
+    duration-seconds: 6
+
+rewards:
+  hit-chance: 0.25
+  hit-commands:
+    - "give <player> diamond 1"
+  top-damage-commands:
+    - "eco give <player> 5000"
+  leaderboard-commands:
+    1:
+      - "give <player> emerald 16"
+    2:
+      - "give <player> emerald 8"
+    3:
+      - "give <player> emerald 4"
+
+discord:
+  webhook-url: ""
+  username: "Pinata Bot"
+  start-message: "🎉 **Piňata se objevila!** Připojte se na server!"
+  end-message: "🏆 **Piňata byla poražena!** Nejvíce damage: **<top1>**"
+  countdown-message: "⏳ Další piňata bude za **<time>**."
